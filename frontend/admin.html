@@ -1,0 +1,126 @@
+<!-- portfolio@1108 , portfolio@2002 -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Admin | Portfolio</title>
+<link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="css/admin.css" />
+</head>
+<body>
+
+<!-- ================= LOGIN VIEW ================= -->
+<section id="loginView" class="auth-screen">
+  <form id="loginForm" class="auth-card" novalidate>
+    <p class="auth-logo">&lt;Dev/&gt; Admin</p>
+    <h1>Admin Login</h1>
+    <p class="auth-sub">Sign in to manage portfolio projects.</p>
+
+    <label for="username">Username</label>
+    <input type="text" id="username" name="username" autocomplete="username" required maxlength="64" />
+
+    <label for="password">Password</label>
+    <input type="password" id="password" name="password" autocomplete="current-password" required maxlength="256" />
+
+    <div id="loginError" class="form-error" role="alert" aria-live="assertive"></div>
+
+    <button type="submit" class="btn btn-primary btn-block" id="loginSubmit">Login</button>
+  </form>
+</section>
+
+<!-- ================= DASHBOARD VIEW ================= -->
+<section id="dashboardView" class="admin-layout hidden">
+  <aside class="sidebar">
+    <p class="sidebar-logo">&lt;Dev/&gt; Admin</p>
+    <nav class="sidebar-nav">
+      <a href="#" class="sidebar-link active">Projects</a>
+      <a href="index.html" target="_blank" rel="noopener noreferrer" class="sidebar-link">View Site</a>
+    </nav>
+    <button id="logoutBtn" class="btn btn-outline btn-block">Logout</button>
+  </aside>
+
+  <main class="admin-main">
+    <header class="admin-header">
+      <div>
+        <h1>Projects</h1>
+        <p id="adminIdentity" class="admin-identity"></p>
+      </div>
+      <button id="addProjectBtn" class="btn btn-primary">+ Add Project</button>
+    </header>
+
+    <div id="dashboardError" class="form-error" role="alert" aria-live="assertive"></div>
+    <div id="dashboardStatus" class="status-text">Loading projects...</div>
+
+    <div class="admin-projects" id="adminProjectsList"></div>
+  </main>
+</section>
+
+<!-- ================= PROJECT MODAL ================= -->
+<div id="projectModal" class="modal-overlay hidden">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-header">
+      <h2 id="modalTitle">Add Project</h2>
+      <button id="closeModalBtn" class="modal-close" aria-label="Close">&times;</button>
+    </div>
+
+    <form id="projectForm" class="modal-body">
+      <input type="hidden" id="projectId" />
+
+      <label for="title">Title *</label>
+      <input type="text" id="title" maxlength="200" required />
+
+      <label for="description">Description *</label>
+      <textarea id="description" maxlength="4000" rows="4" required></textarea>
+
+      <label for="technologies">Technologies (comma-separated)</label>
+      <input type="text" id="technologies" placeholder="Python, FastAPI, Machine Learning" />
+
+      <label for="image_url">Image URL</label>
+      <input type="text" id="image_url" placeholder="https://... or /assets/images/example.jpg" />
+
+      <label for="github_url">GitHub URL</label>
+      <input type="text" id="github_url" placeholder="https://github.com/..." />
+
+      <label for="live_demo_url">Live Demo URL</label>
+      <input type="text" id="live_demo_url" placeholder="https://..." />
+
+      <label class="checkbox-label">
+        <input type="checkbox" id="featured" />
+        Featured project
+      </label>
+
+      <div id="formError" class="form-error" role="alert" aria-live="assertive"></div>
+
+      <div class="modal-actions">
+        <button type="button" id="cancelModalBtn" class="btn btn-outline">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="saveProjectBtn">Save Project</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ================= DELETE CONFIRM MODAL ================= -->
+<div id="deleteModal" class="modal-overlay hidden">
+  <div class="modal modal-small" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+    <div class="modal-header">
+      <h2 id="deleteModalTitle">Delete Project</h2>
+      <button id="closeDeleteModalBtn" class="modal-close" aria-label="Close">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p>Are you sure you want to delete "<span id="deleteProjectName"></span>"? This cannot be undone.</p>
+      <div id="deleteError" class="form-error" role="alert" aria-live="assertive"></div>
+      <div class="modal-actions">
+        <button type="button" id="cancelDeleteBtn" class="btn btn-outline">Cancel</button>
+        <button type="button" id="confirmDeleteBtn" class="btn btn-danger">Delete</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>

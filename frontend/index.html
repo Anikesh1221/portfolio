@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  />
+
+  <title>
+    ANIKESH SAHANI | Python & Machine Learning Developer
+  </title>
+
+  <meta
+    name="description"
+    content="Python & Machine Learning Developer specializing in Machine Learning, Deep Learning, NLP, Data Analysis and FastAPI applications."
+  />
+
+  <meta
+    name="author"
+    content="ANIKESH SAHANI"
+  />
+
+  <!-- Open Graph -->
+  <meta
+    property="og:title"
+    content="ANIKESH SAHANI | Python & Machine Learning Developer"
+  />
+
+  <meta
+    property="og:description"
+    content="Building practical Machine Learning, Deep Learning, NLP and FastAPI solutions."
+  />
+
+  <meta
+    property="og:type"
+    content="website"
+  />
+
+  <!-- Theme -->
+  <meta
+    name="theme-color"
+    content="#080b0a"
+  />
+
+  <!-- Favicon -->
+  <link
+    rel="icon"
+    href="assets/icons/favicon.svg"
+    type="image/svg+xml"
+  />
+
+  <!-- Preload hero image -->
+  <link
+    rel="preload"
+    as="image"
+    href="assets/images/profile.jpg"
+  />
+
+  <!-- Main CSS -->
+  <link
+    rel="stylesheet"
+    href="css/style.css"
+  />
+</head>
+
+
+<body>
+
+  <!-- SKIP LINK -->
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <!-- SCROLL PROGRESS -->
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+  <!-- NAVBAR -->
+  <header class="navbar" id="navbar">
+    <div class="nav-container">
+      <a href="#home" class="nav-logo" aria-label="Go to homepage">
+        <span>&lt;</span>Dev<span>/&gt;</span>
+      </a>
+
+      <nav class="nav-links" id="navLinks" aria-label="Primary navigation">
+        <a href="#home" class="nav-link active-link">Home</a>
+        <a href="#about" class="nav-link">About</a>
+        <a href="#skills" class="nav-link">Skills</a>
+        <a href="#projects" class="nav-link">Projects</a>
+        <a href="#services" class="nav-link">Services</a>
+        <a href="#experience" class="nav-link">Experience</a>
+        <a href="#contact" class="nav-link nav-contact-link">Contact</a>
+      </nav>
+
+      <button class="hamburger" id="hamburger" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="navLinks">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main-content">
+
+    <!-- HERO -->
+    <section id="home" class="hero">
+      <div class="hero-bg" aria-hidden="true"></div>
+      <div class="hero-noise" aria-hidden="true"></div>
+
+      <div class="hero-portrait" aria-hidden="true">
+        <img
+          src="assets/images/profile.jpg"
+          alt=""
+          id="heroPhoto"
+          loading="eager"
+          decoding="async"
+          onerror="this.closest('.hero-portrait').classList.add('img-fallback')"
+        />
+      </div>
+
+      <div class="hero-inner">
+        <div class="hero-content">
+
+          <div class="hero-status">
+            <span class="status-pulse"></span>
+            <span>Available for freelance projects</span>
+          </div>
+
+          <p class="eyebrow">
+            <span class="eyebrow-dot"></span>
+            PYTHON DEVELOPER
+            <span class="eyebrow-divider">&bull;</span>
+            ML ENTHUSIAST
+          </p>
+
+          <h1 class="hero-name">
+            <span class="hero-name-line" style="--i:0">ANIKESH</span>
+            <span class="hero-name-line hero-name-accent" style="--i:1">SAHANI</span>
+          </h1>
+
+          <div class="hero-role" aria-live="polite">
+            <span class="role-prefix">I build</span>
+            <span class="hero-typing">
+              <span id="typingText"></span>
+              <span class="typing-cursor" aria-hidden="true"></span>
+            </span>
+          </div>
+
+          <p class="hero-sub">
+            I build <strong>Machine Learning</strong> and <strong>Deep Learning</strong>
+            solutions, intelligent NLP applications, predictive models, data-driven
+            systems, and production-ready FastAPI applications.
+          </p>
+
+          <div class="hero-cta">
+            <a href="#projects" class="btn btn-primary btn-magnetic">
+              <span>Explore My Work</span>
+              <svg class="btn-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </a>
+            <a href="#contact" class="btn btn-outline btn-magnetic">Let's Talk</a>
+          </div>
+
+          <div class="hero-social" aria-label="Social links">
+            <a href="https://github.com/Anikesh1221" target="_blank" rel="noopener noreferrer" aria-label="GitHub profile">GitHub</a>
+            <span class="social-separator">/</span>
+            <a href="#" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile">LinkedIn</a>
+            <span class="social-separator">/</span>
+            <a href="#" target="_blank" rel="noopener noreferrer" aria-label="Fiverr profile">Fiverr</a>
+          </div>
+
+          <div class="hero-chip-row">
+            <div class="hero-chip"><span class="hero-chip-dot"></span> Python</div>
+            <div class="hero-chip"><span class="hero-chip-dot"></span> Machine Learning</div>
+            <div class="hero-chip"><span class="hero-chip-dot"></span> FastAPI</div>
+          </div>
+
+          <div class="hero-stats">
+            <div class="hero-stat">
+              <span class="hero-stat-number">ML</span>
+              <span class="hero-stat-label">Development</span>
+            </div>
+            <div class="hero-stat-divider"></div>
+            <div class="hero-stat">
+              <span class="hero-stat-number">NLP</span>
+              <span class="hero-stat-label">Applications</span>
+            </div>
+            <div class="hero-stat-divider"></div>
+            <div class="hero-stat">
+              <span class="hero-stat-number">API</span>
+              <span class="hero-stat-label">Development</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <a href="#about" class="scroll-indicator" aria-label="Scroll to About section"><span></span></a>
+    </section>
+
+    <!-- ABOUT -->
+    <section id="about" class="section about-section">
+      <div class="section-inner">
+        <div class="section-heading-row">
+          <div>
+            <p class="section-kicker">ABOUT</p>
+            <h2 class="section-title">Turning data into <span>intelligent solutions.</span></h2>
+          </div>
+          <span class="section-number">01</span>
+        </div>
+
+        <div class="about-layout">
+          <div class="about-text-col">
+            <p class="about-text">
+              I am a Python and Machine Learning Developer focused on building practical,
+              data-driven applications.
+            </p>
+            <p class="about-text">
+              My work covers data analysis, machine learning, deep learning, NLP,
+              predictive modeling and FastAPI-based backend development.
+            </p>
+            <p class="about-text">
+              I enjoy taking a problem from raw data and experimentation to a working,
+              usable application.
+            </p>
+            <div class="about-signature">
+              <span class="signature-line"></span>
+              <span>Building with purpose.</span>
+            </div>
+          </div>
+
+          <div class="about-highlights" id="aboutHighlights"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SKILLS -->
+    <section id="skills" class="section section-alt skills-section">
+      <div class="section-inner">
+        <div class="section-heading-row">
+          <div>
+            <p class="section-kicker">EXPERTISE</p>
+            <h2 class="section-title">Tools I use to <span>build things.</span></h2>
+          </div>
+          <span class="section-number">02</span>
+        </div>
+
+        <p class="section-sub">
+          A practical toolkit covering programming, data science, machine learning,
+          deep learning and backend development.
+        </p>
+
+        <div class="skills-grid" id="skillsGrid"></div>
+      </div>
+    </section>
+
+    <!-- PROJECTS -->
+    <section id="projects" class="section projects-section">
+      <div class="section-inner">
+        <div class="section-heading-row">
+          <div>
+            <p class="section-kicker">SELECTED WORK</p>
+            <h2 class="section-title">Projects built to <span>solve problems.</span></h2>
+          </div>
+          <span class="section-number">03</span>
+        </div>
+
+        <p class="section-sub">
+          A selection of end-to-end Machine Learning, Deep Learning, NLP and
+          data-driven applications.
+        </p>
+
+        <div id="projectsStatus" class="status-text" role="status">Loading projects...</div>
+        <div class="projects-grid" id="projectsGrid"></div>
+      </div>
+    </section>
+
+    <!-- SERVICES -->
+    <section id="services" class="section section-alt services-section">
+      <div class="section-inner">
+        <div class="section-heading-row">
+          <div>
+            <p class="section-kicker">WHAT I DO</p>
+            <h2 class="section-title">From idea to <span>working solution.</span></h2>
+          </div>
+          <span class="section-number">04</span>
+        </div>
+
+        <p class="section-sub">
+          Helping turn data and ideas into practical, scalable and user-focused applications.
+        </p>
+
+        <div class="services-grid" id="servicesGrid"></div>
+      </div>
+    </section>
+
+    <!-- EXPERIENCE -->
+    <section id="experience" class="section experience-section">
+      <div class="section-inner">
+        <div class="section-heading-row">
+          <div>
+            <p class="section-kicker">EXPERIENCE</p>
+            <h2 class="section-title">How I approach <span>building solutions.</span></h2>
+          </div>
+          <span class="section-number">05</span>
+        </div>
+
+        <p class="section-sub">
+          Hands-on experience developed through multiple end-to-end Machine Learning
+          and Deep Learning projects.
+        </p>
+
+        <div class="experience-grid">
+          <div class="experience-card reveal">
+            <span class="experience-index">01</span>
+            <h3>Understand</h3>
+            <p>Understand the problem, requirements and available data.</p>
+          </div>
+          <div class="experience-card reveal">
+            <span class="experience-index">02</span>
+            <h3>Prepare</h3>
+            <p>Clean, transform and prepare data for reliable modeling.</p>
+          </div>
+          <div class="experience-card reveal">
+            <span class="experience-index">03</span>
+            <h3>Build</h3>
+            <p>Develop and evaluate machine learning or deep learning models.</p>
+          </div>
+          <div class="experience-card reveal">
+            <span class="experience-index">04</span>
+            <h3>Deploy</h3>
+            <p>Connect models with APIs, applications and deployment workflows.</p>
+          </div>
+        </div>
+
+        <ul class="highlight-list">
+          <li>Data preprocessing</li>
+          <li>Model development</li>
+          <li>Model evaluation</li>
+          <li>API development</li>
+          <li>Frontend integration</li>
+          <li>Deployment</li>
+          <li>Real-world problem solving</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact" class="section section-alt contact-section">
+      <div class="section-inner">
+        <div class="contact-card">
+          <div class="contact-heading">
+            <p class="section-kicker">HAVE A PROJECT?</p>
+            <h2 class="section-title">Let's build something <span>meaningful.</span></h2>
+            <p class="section-sub">
+              Have an idea, ML problem or application you want to build? Let's talk.
+            </p>
+          </div>
+
+          <div class="contact-actions">
+            <a href="mailto:anikeshsahani001@gmail.com" class="btn btn-primary btn-magnetic">Start a Conversation</a>
+          </div>
+
+          <div class="contact-links">
+            <a href="mailto:anikeshsahani001@gmail.com">Email</a>
+            <a href="https://github.com/Anikesh1221" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a href="#" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+            <a href="#" target="_blank" rel="noopener noreferrer">Fiverr</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <p class="footer-name">ANIKESH SAHANI</p>
+        <p class="footer-tagline">Python & Machine Learning Developer</p>
+      </div>
+
+      <div class="footer-social">
+        <a href="https://github.com/Anikesh1221" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="#" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <a href="#" target="_blank" rel="noopener noreferrer">Fiverr</a>
+      </div>
+
+      <p class="footer-copy">&copy; <span id="year"></span> ANIKESH SAHANI. All rights reserved.</p>
+    </div>
+
+    <button id="backToTop" class="back-to-top" type="button" aria-label="Back to top">&uarr;</button>
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/script.js"></script>
+
+</body>
+
+</html>

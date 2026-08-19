@@ -1,0 +1,103 @@
+"""
+Authentication endpoints.
+
+POST /api/auth/login   - verify credentials, issue session + CSRF cookies
+POST /api/auth/logout  - clear cookies (requires an active session)
+GET  /api/auth/me      - return the current admin's identity
+"""
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.config import settings
+from app.database import get_db
+from app.dependencies import get_current_admin, require_admin_with_csrf
+from app.models import AdminUser, AuditEvent, AuditLog
+from app.rate_limit import clear_attempts, is_rate_limited, record_attempt
+from app.schemas import AdminOut, LoginRequest
+from app.security import create_access_token, generate_csrf_token, verify_password
+
+router = APIRouter(prefix="/api/auth", tags=["auth"])
+
+
+def _client_ip(request: Request) -> str:
+    # Behind a reverse proxy, ensure X-Forwarded-For is set by a trusted
+    # proxy only; direct client IP is used here as the safe default.
+    return request.client.host if request.client else "unknown"
+
+
+@router.post("/login", status_code=status.HTTP_200_OK)
+def login(payload: LoginRequest, request: Request, response: Response, db: Session = Depends(get_db)):
+    ip = _client_ip(request)
+
+    if is_rate_limited(ip, payload.username):
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Too many login attempts. Please try again later.",
+        )
+
+    admin = db.scalar(select(AdminUser).where(AdminUser.username == payload.username))
+
+    # Always record the attempt and use a generic error message so the
+    # response does not reveal whether the username exists.
+    if admin is None or not admin.is_active or not verify_password(payload.password, admin.password_hash):
+        record_attempt(ip, payload.username)
+        if admin is not None:
+            db.add(AuditLog(event=AuditEvent.LOGIN_FAILED, admin_user_id=admin.id, detail=f"ip={ip}"))
+            db.commit()
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid username or password")
+
+    clear_attempts(ip, payload.username)
+
+    token, expires_at = create_access_token(subject=str(admin.id))
+    csrf_token = generate_csrf_token()
+
+    is_prod = settings.ENVIRONMENT == "production"
+    max_age = settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60
+
+    response.set_cookie(
+        key=settings.COOKIE_NAME,
+        value=token,
+        max_age=max_age,
+        expires=max_age,
+        httponly=True,
+        secure=is_prod,
+        samesite="lax",
+        path="/",
+    )
+    # CSRF cookie must be readable by JS, so httponly=False here.
+    response.set_cookie(
+        key=settings.CSRF_COOKIE_NAME,
+        value=csrf_token,
+        max_age=max_age,
+        expires=max_age,
+        httponly=False,
+        secure=is_prod,
+        samesite="lax",
+        path="/",
+    )
+
+    db.add(AuditLog(event=AuditEvent.LOGIN, admin_user_id=admin.id, detail=f"ip={ip}"))
+    db.commit()
+
+    return {"message": "Login successful"}
+
+
+@router.post("/logout", status_code=status.HTTP_200_OK)
+def logout(
+    response: Response,
+    db: Session = Depends(get_db),
+    admin: AdminUser = Depends(require_admin_with_csrf),
+):
+    response.delete_cookie(settings.COOKIE_NAME, path="/")
+    response.delete_cookie(settings.CSRF_COOKIE_NAME, path="/")
+
+    db.add(AuditLog(event=AuditEvent.LOGOUT, admin_user_id=admin.id))
+    db.commit()
+
+    return {"message": "Logged out"}
+
+
+@router.get("/me", response_model=AdminOut)
+def me(admin: AdminUser = Depends(get_current_admin)):
+    return admin
