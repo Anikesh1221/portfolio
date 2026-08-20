@@ -6,7 +6,7 @@
  * any credentials in this file.
  */
 window.APP_CONFIG = {
-  API_BASE_URL: "http://127.0.0.1:8000", // change to your deployed backend URL in production
+  API_BASE_URL: "https://portfolio-4-cxpn.onrender.com", // change to your deployed backend URL in production
   NAME: "Anikesh Sahani",
   EMAIL: "anikeshsahani001@gmail.com",
   GITHUB_URL: "https://github.com/Anikesh1221",
