@@ -336,6 +336,27 @@ button { font-family: inherit; }
 .hero-inner { position: relative; z-index: 5; max-width: var(--max-width); margin: 0 auto; width: 100%; }
 .hero-content { max-width: 850px; }
 
+/* When there's no portrait photo, center everything and let the
+   content breathe with a bit more width - avoids an empty-feeling
+   right side where the photo used to sit. */
+.hero-no-photo .hero-inner { display: flex; justify-content: center; }
+.hero-no-photo .hero-content { max-width: 780px; text-align: center; }
+.hero-no-photo .hero-status,
+.hero-no-photo .eyebrow,
+.hero-no-photo .hero-role,
+.hero-no-photo .hero-cta,
+.hero-no-photo .hero-social,
+.hero-no-photo .hero-chip-row,
+.hero-no-photo .hero-stats {
+  justify-content: center;
+}
+.hero-no-photo .hero-sub { margin-left: auto; margin-right: auto; }
+.hero-no-photo .signature-line { display: none; }
+/* Richer ambient glow behind the centered content to fill the space
+   the portrait used to occupy. */
+.hero-no-photo .hero-bg::before { left: 50%; top: -320px; transform: translateX(-70%); }
+.hero-no-photo .hero-bg::after { right: 50%; bottom: -320px; transform: translateX(70%); }
+
 .hero-status {
   display: inline-flex;
   align-items: center;
