@@ -11,12 +11,18 @@ Session tokens:
     accessible to JavaScript and never stored in localStorage.
 
 CSRF:
-    Because authentication is cookie-based, state-changing endpoints are
-    protected with the double-submit-cookie pattern: a random CSRF token
-    is set in a *readable* (non-HttpOnly) cookie, and the frontend must
-    echo it back in an `X-CSRF-Token` header. An attacker forging a
-    cross-site request can rely on the browser auto-sending the auth
-    cookie, but cannot read the CSRF cookie to reproduce the header.
+    The CSRF token is generated once per session and embedded as a signed
+    claim inside the session JWT itself (not a separate cookie). It is
+    handed to the frontend only in JSON response bodies (login, /me) -
+    never as a browser-readable cookie. This matters because the frontend
+    and backend can live on different domains in production (e.g. a
+    Netlify frontend calling a Render backend); JavaScript can only read
+    cookies belonging to its own origin, so a separate CSRF cookie set by
+    the backend would be invisible to the frontend's JS in that setup.
+    Delivering the token via the response body sidesteps that entirely,
+    while still requiring the frontend to prove it received a genuine
+    response (which a cross-site attacker cannot do, since CORS blocks
+    them from reading it).
 """
 import secrets
 from datetime import datetime, timedelta, timezone
@@ -41,23 +47,26 @@ def verify_password(plain_password: str, password_hash: str) -> bool:
         return False
 
 
-def create_access_token(subject: str) -> tuple[str, datetime]:
-    """Create a signed JWT for the given admin user id (subject)."""
+def create_access_token(subject: str) -> tuple[str, datetime, str]:
+    """
+    Create a signed JWT for the given admin user id (subject).
+    Returns (token, expires_at, csrf_token) - the csrf_token is embedded
+    inside the JWT's "csrf" claim and also returned separately so the
+    caller can hand it to the frontend in a JSON response body.
+    """
     expires_at = datetime.now(timezone.utc) + timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
+    csrf_token = secrets.token_urlsafe(32)
     payload = {
         "sub": subject,
         "iat": datetime.now(timezone.utc),
         "exp": expires_at,
         "type": "access",
+        "csrf": csrf_token,
     }
     token = jwt.encode(payload, settings.SECRET_KEY, algorithm=settings.JWT_ALGORITHM)
-    return token, expires_at
+    return token, expires_at, csrf_token
 
 
 def decode_access_token(token: str) -> dict:
     """Raises jwt.PyJWTError on invalid/expired tokens."""
     return jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.JWT_ALGORITHM])
-
-
-def generate_csrf_token() -> str:
-    return secrets.token_urlsafe(32)

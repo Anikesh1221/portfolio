@@ -6,26 +6,28 @@
  * SECURITY NOTES:
  * - The session lives in an HttpOnly cookie the browser sends automatically
  *   with `credentials: "include"`. JavaScript never reads or stores it.
- * - The CSRF cookie IS readable by JS on purpose (double-submit pattern):
- *   we copy its value into the X-CSRF-Token header on every mutating
- *   request. The server independently verifies both the session cookie
- *   and this header - hiding/showing buttons here is a UX nicety only,
- *   never the actual access control.
+ * - The CSRF token is NOT a browser-readable cookie (a separate cookie set
+ *   by the backend would not be visible to this page's JS when the
+ *   frontend and backend are on different domains, e.g. Netlify + Render).
+ *   Instead the backend hands it to us once, embedded in the JSON body of
+ *   the login/`/me` responses. We keep it only in this in-memory variable
+ *   (never localStorage) and echo it back in the X-CSRF-Token header on
+ *   every mutating request. It's lost on a page reload, which is why
+ *   checkSession() re-fetches it from `/me` on every load.
+ * - The server independently verifies both the session cookie and this
+ *   header on every mutating endpoint - hiding/showing buttons here is a
+ *   UX nicety only, never the actual access control.
  * - All project data rendered from the API uses textContent, never
  *   innerHTML, so admin-entered content can't execute as markup either.
  */
 
 const API_BASE_URL = window.APP_CONFIG.API_BASE_URL;
 
-/* ---------- Cookie helper (CSRF cookie only - not the auth cookie) ---------- */
-function getCookie(name) {
-  const match = document.cookie.match(new RegExp(`(?:^|; )${name}=([^;]*)`));
-  return match ? decodeURIComponent(match[1]) : null;
-}
+/* ---------- In-memory CSRF token (never persisted) ---------- */
+let csrfToken = null;
 
 function csrfHeaders() {
-  const token = getCookie("portfolio_csrf");
-  return token ? { "X-CSRF-Token": token } : {};
+  return csrfToken ? { "X-CSRF-Token": csrfToken } : {};
 }
 
 async function apiFetch(path, options = {}) {
@@ -46,6 +48,7 @@ const loginView = document.getElementById("loginView");
 const dashboardView = document.getElementById("dashboardView");
 
 function showLogin() {
+  csrfToken = null;
   loginView.classList.remove("hidden");
   dashboardView.classList.add("hidden");
 }
@@ -60,6 +63,7 @@ async function checkSession() {
     const response = await apiFetch("/api/auth/me", { method: "GET" });
     if (response.ok) {
       const admin = await response.json();
+      csrfToken = admin.csrf_token;
       document.getElementById("adminIdentity").textContent = `Signed in as ${admin.username}`;
       showDashboard();
       loadProjects();

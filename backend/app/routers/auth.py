@@ -1,9 +1,13 @@
 """
 Authentication endpoints.
 
-POST /api/auth/login   - verify credentials, issue session + CSRF cookies
-POST /api/auth/logout  - clear cookies (requires an active session)
-GET  /api/auth/me      - return the current admin's identity
+POST /api/auth/login   - verify credentials, issue the session cookie,
+                          and return a CSRF token in the JSON body
+POST /api/auth/logout  - clear the session cookie (requires an active
+                          session + matching CSRF token)
+GET  /api/auth/me      - return the current admin's identity and a
+                          fresh CSRF token (used to restore the token
+                          in the frontend after a page reload)
 """
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from sqlalchemy import select
@@ -14,8 +18,8 @@ from app.database import get_db
 from app.dependencies import get_current_admin, require_admin_with_csrf
 from app.models import AdminUser, AuditEvent, AuditLog
 from app.rate_limit import clear_attempts, is_rate_limited, record_attempt
-from app.schemas import AdminOut, LoginRequest
-from app.security import create_access_token, generate_csrf_token, verify_password
+from app.schemas import LoginRequest
+from app.security import create_access_token, decode_access_token, verify_password
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
@@ -49,8 +53,7 @@ def login(payload: LoginRequest, request: Request, response: Response, db: Sessi
 
     clear_attempts(ip, payload.username)
 
-    token, expires_at = create_access_token(subject=str(admin.id))
-    csrf_token = generate_csrf_token()
+    token, expires_at, csrf_token = create_access_token(subject=str(admin.id))
 
     is_prod = settings.ENVIRONMENT == "production"
     max_age = settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60
@@ -75,22 +78,15 @@ def login(payload: LoginRequest, request: Request, response: Response, db: Sessi
         samesite=cookie_samesite,
         path="/",
     )
-    # CSRF cookie must be readable by JS, so httponly=False here.
-    response.set_cookie(
-        key=settings.CSRF_COOKIE_NAME,
-        value=csrf_token,
-        max_age=max_age,
-        expires=max_age,
-        httponly=False,
-        secure=is_prod,
-        samesite=cookie_samesite,
-        path="/",
-    )
 
     db.add(AuditLog(event=AuditEvent.LOGIN, admin_user_id=admin.id, detail=f"ip={ip}"))
     db.commit()
 
-    return {"message": "Login successful"}
+    # The CSRF token is handed back only in the response body (never as a
+    # separate cookie) - see security.py for why. The frontend must store
+    # it in memory and echo it in the X-CSRF-Token header on every
+    # mutating request.
+    return {"message": "Login successful", "csrf_token": csrf_token}
 
 
 @router.post("/logout", status_code=status.HTTP_200_OK)
@@ -100,7 +96,6 @@ def logout(
     admin: AdminUser = Depends(require_admin_with_csrf),
 ):
     response.delete_cookie(settings.COOKIE_NAME, path="/")
-    response.delete_cookie(settings.CSRF_COOKIE_NAME, path="/")
 
     db.add(AuditLog(event=AuditEvent.LOGOUT, admin_user_id=admin.id))
     db.commit()
@@ -108,6 +103,18 @@ def logout(
     return {"message": "Logged out"}
 
 
-@router.get("/me", response_model=AdminOut)
-def me(admin: AdminUser = Depends(get_current_admin)):
-    return admin
+@router.get("/me")
+def me(request: Request, admin: AdminUser = Depends(get_current_admin)):
+    # get_current_admin already validated the cookie, so decoding it again
+    # here is safe and lets us hand the frontend a fresh CSRF token to
+    # restore into memory after a page reload (the in-memory copy from
+    # login is lost on refresh).
+    token = request.cookies.get(settings.COOKIE_NAME)
+    payload = decode_access_token(token)
+
+    return {
+        "id": str(admin.id),
+        "username": admin.username,
+        "email": admin.email,
+        "csrf_token": payload.get("csrf"),
+    }

@@ -52,14 +52,28 @@ def verify_csrf(
     x_csrf_token: str | None = Header(default=None),
 ) -> None:
     """
-    Double-submit-cookie CSRF check for state-changing requests.
-    The CSRF cookie is readable by JS (not HttpOnly) so the frontend can
-    copy it into the X-CSRF-Token header; a cross-site attacker cannot
-    read it due to the browser's same-origin policy, so a forged request
-    will be missing or mismatched here.
+    CSRF check for state-changing requests. The CSRF token is embedded as
+    a signed claim inside the session JWT (see security.create_access_token)
+    rather than a separate cookie, so it works even when the frontend and
+    backend are on different domains (a separate cookie set by the backend
+    would not be readable by the frontend's JavaScript in that case). The
+    frontend receives the token in the login/`/me` JSON response bodies and
+    must echo it back in the X-CSRF-Token header on every mutating request.
+    A cross-site attacker cannot read that response body (blocked by CORS),
+    so they cannot reproduce a matching header even though the browser
+    would still auto-attach the session cookie to a forged request.
     """
-    cookie_token = request.cookies.get(settings.CSRF_COOKIE_NAME)
-    if not cookie_token or not x_csrf_token or cookie_token != x_csrf_token:
+    token = request.cookies.get(settings.COOKIE_NAME)
+    if not token or not x_csrf_token:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="CSRF validation failed")
+
+    try:
+        payload = decode_access_token(token)
+    except jwt.PyJWTError:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid session")
+
+    csrf_claim = payload.get("csrf")
+    if not csrf_claim or csrf_claim != x_csrf_token:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="CSRF validation failed")
 
 
