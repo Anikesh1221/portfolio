@@ -55,6 +55,16 @@ def login(payload: LoginRequest, request: Request, response: Response, db: Sessi
     is_prod = settings.ENVIRONMENT == "production"
     max_age = settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60
 
+    # In production the frontend and backend live on different domains
+    # (e.g. netlify.app vs onrender.com), which makes this a cross-site
+    # request from the cookie's perspective. SameSite=Lax would silently
+    # drop the cookie on fetch()/XHR calls in that case, so we use
+    # SameSite=None in production (this requires Secure=True, which we
+    # already set - browsers reject SameSite=None without it). Locally,
+    # frontend and backend share the same site (127.0.0.1), so Lax is
+    # kept for local development.
+    cookie_samesite = "none" if is_prod else "lax"
+
     response.set_cookie(
         key=settings.COOKIE_NAME,
         value=token,
@@ -62,7 +72,7 @@ def login(payload: LoginRequest, request: Request, response: Response, db: Sessi
         expires=max_age,
         httponly=True,
         secure=is_prod,
-        samesite="lax",
+        samesite=cookie_samesite,
         path="/",
     )
     # CSRF cookie must be readable by JS, so httponly=False here.
@@ -73,7 +83,7 @@ def login(payload: LoginRequest, request: Request, response: Response, db: Sessi
         expires=max_age,
         httponly=False,
         secure=is_prod,
-        samesite="lax",
+        samesite=cookie_samesite,
         path="/",
     )
 
